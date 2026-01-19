@@ -1,0 +1,49 @@
+package com.example.userauthservicejan26.controllers;
+
+import com.example.userauthservicejan26.dtos.LoginRequestDto;
+import com.example.userauthservicejan26.dtos.SignupRequestDto;
+import com.example.userauthservicejan26.dtos.UserDto;
+import com.example.userauthservicejan26.models.Token;
+import com.example.userauthservicejan26.models.User;
+import com.example.userauthservicejan26.services.IAuthService;
+import org.antlr.v4.runtime.misc.Pair;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+@RequestMapping("/auth")
+public class AuthController {
+
+    @Autowired
+    private IAuthService authService;
+    //signup
+    //login
+
+    @PostMapping("/signup")
+    public UserDto signup(@RequestBody SignupRequestDto signupRequestDto) {
+        User user = authService.signup(
+                signupRequestDto.getName(),signupRequestDto.getEmail(),
+                signupRequestDto.getPassword(),signupRequestDto.getPhoneNumber());
+        return from(user);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<Token> login(@RequestBody LoginRequestDto loginRequestDto) {
+        Token token = authService.login(
+                loginRequestDto.getEmail(), loginRequestDto.getPassword());
+        return new ResponseEntity<>(token, HttpStatus.OK);
+    }
+
+    private UserDto from(User user) {
+        UserDto userDto = new UserDto();
+        userDto.setId(user.getId());
+        userDto.setName(user.getName());
+        userDto.setEmail(user.getEmail());
+        return userDto;
+    }
+}
