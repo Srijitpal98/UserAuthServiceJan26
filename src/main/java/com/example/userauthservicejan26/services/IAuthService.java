@@ -9,4 +9,6 @@ public interface IAuthService {
 
     Token login(String email,
                 String password);
+
+    User validateToken(String token);
 }

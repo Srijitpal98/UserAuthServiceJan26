@@ -10,10 +10,7 @@ import org.antlr.v4.runtime.misc.Pair;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/auth")
@@ -33,13 +30,22 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<Token> login(@RequestBody LoginRequestDto loginRequestDto) {
+    public ResponseEntity<String> login(@RequestBody LoginRequestDto loginRequestDto) {
         Token token = authService.login(
                 loginRequestDto.getEmail(), loginRequestDto.getPassword());
-        return new ResponseEntity<>(token, HttpStatus.OK);
+        return new ResponseEntity<>(token.getValue(), HttpStatus.OK);
+    }
+
+    @GetMapping("/validate/{tokenValue}")
+    public UserDto validateToken(@PathVariable String tokenValue) {
+        User user = authService.validateToken(tokenValue);
+        return from(user);
     }
 
     private UserDto from(User user) {
+        if(user == null) {
+            return null;
+        }
         UserDto userDto = new UserDto();
         userDto.setId(user.getId());
         userDto.setName(user.getName());

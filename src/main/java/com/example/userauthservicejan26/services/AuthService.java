@@ -1,5 +1,6 @@
 package com.example.userauthservicejan26.services;
 
+import com.example.userauthservicejan26.exceptions.InvalidTokenException;
 import com.example.userauthservicejan26.exceptions.PasswordMismatchException;
 import com.example.userauthservicejan26.exceptions.UserAlreadyExistException;
 import com.example.userauthservicejan26.exceptions.UserNotSignedupException;
@@ -69,5 +70,16 @@ public class AuthService implements IAuthService {
         token.setExpiresAt(dateAfter30Days);
 
         return tokenRepo.save(token);
+    }
+
+    @Override
+    public User validateToken(String tokenValue) {
+        Optional<Token> tokenOptional = tokenRepo.findByValueAndExpiresAtAfter(tokenValue,
+                new Date());
+        if (tokenOptional.isEmpty()) {
+            throw new InvalidTokenException("Invalid Token");
+        }
+
+        return tokenOptional.get().getUser();
     }
 }
